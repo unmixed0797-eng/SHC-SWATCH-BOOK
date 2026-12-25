@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>다같이 응원봉</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #dfeefc;
+        --surface: #ffffff;
+        --surface-2: #eef6ff;
+        --ink: #10233d;
+        --ink-2: #47617f;
+        --line: #bcd6f2;
+        --sky: #1593e6;
+        --sky-ink: #ffffff;
+        --pink: #e83e8c;
+        --ok: #087a4b;
+        --ok-soft: #dcf5e8;
+        --warn: #8a5200;
+        --warn-soft: #fff0cf;
+        --bad: #b3261e;
+        --bad-soft: #fde8e6;
+        --log-bg: #0c1a2e;
+        --log-ink: #c9e4ff;
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #071426;
+          --surface: #0e2138;
+          --surface-2: #132c4a;
+          --ink: #f0f7ff;
+          --ink-2: #a9c4de;
+          --line: #24486e;
+          --sky: #35b6ff;
+          --sky-ink: #03233d;
+          --pink: #ff5da2;
+          --ok: #4ade9e;
+          --ok-soft: #0d3527;
+          --warn: #ffcf7d;
+          --warn-soft: #3a2c10;
+          --bad: #ff9d97;
+          --bad-soft: #3d1a17;
+          --log-bg: #040d1a;
+          --log-ink: #bcd9ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 640px; margin: 0 auto; padding: 12px 16px 40px; }
+      h1 { font-size: 1.65rem; line-height: 1.2; margin: 0 0 2px; letter-spacing: -0.03em; }
+      h2 { font-size: 1.15rem; margin: 0 0 10px; letter-spacing: -0.02em; }
+      p { margin: 0; }
+      .guide { color: var(--ink-2); font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+        margin-bottom: 10px;
+      }
+      button {
+        font: inherit;
+        font-weight: 800;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        border-radius: 16px;
+        min-height: 52px;
+        padding: 10px 14px;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:active { transform: translateY(1px); }
+      button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+      [hidden] { display: none !important; }
+
+      .banner { border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; border: 1px solid var(--bad); background: var(--bad-soft); color: var(--bad); font-size: 1.1rem; font-weight: 700; }
+
+      .stage { text-align: center; padding: 0 14px 10px; }
+      svg.stick { width: 64px; height: 90px; display: block; margin: 0 auto; overflow: visible; }
+      #orbGroup { transform-origin: 75px 62px; transition: transform 0.1s ease; }
+      #orb { fill: #8fc9f2; transition: fill 0.12s ease; }
+      #orbGlow { fill: #8fc9f2; opacity: 0.3; transition: fill 0.12s ease; }
+      .status {
+        display: inline-block;
+        font-size: 1rem;
+        font-weight: 900;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+      }
+      .status.on { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+      .status.busy { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+      /* 큰 버튼 2개 */
+      .big-step {
+        width: 100%;
+        min-height: 82px;
+        border: none;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+        padding: 12px 16px;
+        margin-bottom: 6px;
+      }
+      .big-step .num {
+        flex: 0 0 auto;
+        width: 48px; height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        color: #10233d;
+        font-size: 1.55rem;
+        font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .big-step .label { font-size: 1.5rem; font-weight: 900; line-height: 1.25; letter-spacing: -0.02em; }
+      .big-step .sub { display: block; font-size: 0.98rem; font-weight: 700; opacity: 0.92; margin-top: 2px; }
+      button.step1 { background: var(--sky); color: var(--sky-ink); }
+      button.step2 { background: var(--pink); color: #ffffff; }
+      .big-step.done { background: var(--ok); color: #ffffff; }
+      .big-step.done .num { background: #ffffff; color: var(--ok); }
+      .step-note { color: var(--ink-2); font-size: 0.95rem; font-weight: 700; margin: 0 4px 10px; }
+
+      /* 연결된 응원봉 목록 */
+      .stick-row {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 16px; padding: 10px 12px; margin-bottom: 8px;
+      }
+      .stick-dot {
+        flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%;
+        background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft);
+      }
+      .stick-dot.busy { background: var(--warn); box-shadow: 0 0 0 4px var(--warn-soft); }
+      .stick-info { flex: 1 1 auto; min-width: 0; }
+      .stick-name { font-size: 1.12rem; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+      .stick-name small { color: var(--ink-2); font-size: 0.92rem; font-weight: 700; }
+      .stick-state { color: var(--ink-2); font-size: 0.95rem; font-weight: 700; }
+      button.stick-disconnect {
+        flex: 0 0 auto; min-height: 48px; padding: 8px 14px;
+        color: var(--bad); border-color: var(--bad); background: var(--surface);
+        font-size: 1rem;
+      }
+      .removed-note {
+        background: var(--bad-soft); color: var(--bad);
+        border-radius: 12px; padding: 10px 12px;
+        font-weight: 800; margin-top: 8px;
+      }
+
+      .step3 {
+        display: flex; align-items: center; gap: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+      }
+      .step3 .num {
+        flex: 0 0 auto;
+        width: 56px; height: 56px; border-radius: 50%;
+        background: var(--surface-2); border: 2px solid var(--line);
+        font-size: 1.9rem; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .step3 .label { font-size: 1.5rem; font-weight: 900; line-height: 1.3; }
+      .step3 .sub { display: block; font-size: 1.02rem; font-weight: 700; color: var(--ink-2); }
+
+      .meter-wrap { margin-top: 14px; text-align: left; }
+      .meter-label { font-weight: 900; font-size: 1.05rem; margin-bottom: 6px; }
+      .meter { position: relative; height: 22px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+      .meter-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--pink); transition: width 0.08s linear; }
+      .meter-threshold {
+        position: absolute; top: -5px; bottom: -5px; left: 35%; width: 4px;
+        margin-left: -2px; border-radius: 999px; background: var(--ink);
+        transition: left 0.15s ease;
+      }
+      .meter-threshold span {
+        position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+        color: var(--ink); font-size: 0.82rem; font-weight: 900; white-space: nowrap;
+      }
+      .meter-hint { color: var(--ink-2); font-weight: 700; margin-top: 28px; font-size: 1rem; }
+      .sensitivity { margin-top: 12px; }
+      .sensitivity-label { font-weight: 900; font-size: 1.05rem; margin-bottom: 6px; }
+      .sensitivity-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .sensitivity-buttons button { min-height: 52px; padding: 8px 4px; font-size: 1.02rem; }
+      .sensitivity-buttons button.selected { background: var(--sky); color: var(--sky-ink); border-color: transparent; }
+
+      /* 마이크 막혔을 때만 보이는 그림 안내 */
+      .mic-guide { border: 2px solid var(--warn); background: var(--warn-soft); }
+      .mic-guide h2 { font-size: 1.45rem; margin-bottom: 4px; }
+      .mic-guide .lead { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+      .mic-step { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+      .mic-step .num {
+        flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+        background: var(--sky); color: #ffffff; font-size: 1.5rem; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .mic-step .txt { font-size: 1.3rem; font-weight: 900; line-height: 1.35; }
+      .mic-step .txt small { display: block; font-size: 1rem; font-weight: 700; color: var(--ink-2); }
+      .mic-step svg { flex: 0 0 auto; }
+      .mic-guide .again { font-size: 1.2rem; font-weight: 900; text-align: center; margin-top: 4px; }
+
+      /* 아래 작은 기능들 */
+      .colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .colors button { min-height: 56px; font-size: 1.02rem; border-radius: 14px; border: 2px solid rgba(0, 0, 0, 0.12); padding: 6px 2px; }
+      @media (max-width: 420px) { .colors button { font-size: 0.95rem; } }
+      .hint { color: var(--ink-2); margin-top: 10px; font-size: 0.98rem; font-weight: 700; }
+
+      /* 처음 보는 응원봉 색 방법 찾기 */
+      .test-card { border: 2px solid var(--pink); }
+      .test-card h2 { font-size: 1.4rem; }
+      .test-lead { font-size: 1.25rem; font-weight: 900; line-height: 1.4; overflow-wrap: anywhere; }
+      .test-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .test-buttons button { min-height: 64px; font-size: 1.08rem; }
+      .test-buttons button.test-yes { background: var(--ok); color: #ffffff; border: none; }
+      button.test-stop { width: 100%; min-height: 50px; margin-top: 8px; color: var(--ink-2); }
+
+      .auto-row { display: flex; gap: 8px; flex-wrap: wrap; }
+      button.auto { flex: 1 1 100%; min-height: 60px; font-size: 1.2rem; border: none; background: var(--pink); color: #ffffff; }
+      button.auto.running { background: var(--bad); }
+      .speeds { display: flex; gap: 8px; flex: 1 1 100%; }
+      .speeds button { flex: 1; min-height: 50px; font-size: 1.02rem; }
+      .speeds button.selected { background: var(--sky); color: var(--sky-ink); border-color: transparent; }
+
+      button.disconnect { width: 100%; min-height: 52px; font-size: 1rem; color: var(--bad); border-color: var(--bad); background: var(--surface); margin-bottom: 14px; }
+
+      details.log-card { padding: 0; overflow: hidden; }
+      details.log-card summary { cursor: pointer; font-weight: 800; padding: 14px 18px; list-style: none; color: var(--ink-2); }
+      details.log-card summary::-webkit-details-marker { display: none; }
+      .log-body { padding: 0 18px 18px; }
+      #log {
+        background: var(--log-bg); color: var(--log-ink);
+        border-radius: 12px; padding: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.8rem; line-height: 1.6;
+        height: 180px; overflow-y: auto;
+        white-space: pre-wrap; word-break: break-all;
+        margin: 0 0 12px;
+      }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .row > button { flex: 1 1 auto; }
+      footer { color: var(--ink-2); text-align: center; padding: 4px 8px 0; font-weight: 700; }
+
+      /* 사용 장면 고르기 */
+      .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .modes button { min-height: 68px; text-align: left; padding: 10px 14px; }
+      .modes button .m-label { display: block; font-size: 1.18rem; font-weight: 900; line-height: 1.25; }
+      .modes button .m-sub { display: block; font-size: 0.92rem; font-weight: 700; color: var(--ink-2); margin-top: 2px; }
+      .modes button.selected { background: var(--sky); color: var(--sky-ink); border-color: transparent; }
+      .modes button.selected .m-sub { color: inherit; opacity: 0.9; }
+      button.phone-light { width: 100%; min-height: 60px; font-size: 1.15rem; margin-bottom: 14px; border: 2px solid var(--pink); background: var(--surface); }
+      #phoneLight {
+        position: fixed; inset: 0; z-index: 50; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        transition: background-color 0.15s ease;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      #phoneLight .glow {
+        width: 46vmin; height: 46vmin; border-radius: 50%;
+        background: rgba(255,255,255,0.55);
+        box-shadow: 0 0 18vmin rgba(255,255,255,0.85);
+      }
+      #phoneLight .close-hint { font-size: 1.05rem; font-weight: 900; opacity: 0.85; }
+      @media (prefers-reduced-motion: reduce) {
+        #orb, #orbGlow, #orbGroup, .meter-fill { transition: none; }
+        button:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>다같이 응원봉</h1>
+      <p class="guide">회식·공연·소규모 집회·교회 찬양까지. 어떤 가수의 응원봉이든, 폰 하나로 최대 10개까지 다 같이 켜요!</p>
+
+      <section class="card" aria-labelledby="modeTitle">
+        <h2 id="modeTitle">어디서 쓰나요?</h2>
+        <div class="modes" id="modeGrid" role="group" aria-label="사용 장면 고르기">
+          <button type="button" data-mode="party" aria-pressed="false"><span class="m-label">회식 · 노래방</span><span class="m-sub">신나게, 빠르게 색이 바뀌어요</span></button>
+          <button type="button" data-mode="concert" class="selected" aria-pressed="true"><span class="m-label">공연</span><span class="m-sub">노래 박자에 맞춰 색이 바뀌어요</span></button>
+          <button type="button" data-mode="gathering" aria-pressed="false"><span class="m-label">소규모 집회</span><span class="m-sub">한 가지 색으로 천천히, 다 같이 통일해요</span></button>
+          <button type="button" data-mode="church" aria-pressed="false"><span class="m-label">교회 찬양</span><span class="m-sub">따뜻한 색으로 은은하게 바뀌어요</span></button>
+        </div>
+        <p class="hint" id="modeHint">장면을 고르면 색과 속도가 그 자리에 맞게 바뀌어요. 응원봉 연결 방법은 어느 가수 응원봉이든 똑같아요.</p>
+      </section>
+
+      <div id="unsupported" class="banner" hidden>
+        이 화면에서는 응원봉 연결이 안 돼요. <b>Chrome</b>에서 열어주세요.
+      </div>
+
+      <section class="card stage" aria-label="응원봉 상태">
+        <figure style="margin:0">
+          <svg class="stick" viewBox="0 0 150 210" role="img" aria-label="응원봉 그림">
+            <g id="orbGroup">
+              <circle id="orbGlow" cx="75" cy="62" r="58"></circle>
+              <circle id="orb" cx="75" cy="62" r="42"></circle>
+            </g>
+            <rect x="66" y="102" width="18" height="14" rx="4" fill="#8fa0bf"></rect>
+            <rect x="64" y="116" width="22" height="84" rx="11" fill="#5d6f92"></rect>
+            <circle cx="75" cy="138" r="5" fill="#dfe8fa"></circle>
+            <circle cx="75" cy="158" r="5" fill="#dfe8fa"></circle>
+          </svg>
+        </figure>
+        <div class="status" id="statusText" aria-live="polite">1번 버튼부터 누르세요</div>
+
+        <div class="meter-wrap" id="meterWrap" hidden>
+          <div class="meter-label">들리는 소리</div>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" id="meterFill"></div>
+            <div class="meter-threshold" id="meterThreshold"><span>기준선</span></div>
+          </div>
+          <p class="meter-hint" id="meterHint">막대가 기준선을 넘고 박자가 확 튈 때만 색이 바뀌어요.</p>
+          <div class="sensitivity">
+            <div class="sensitivity-label">박자 민감도</div>
+            <div class="sensitivity-buttons" id="sensitivityButtons" role="group" aria-label="박자 민감도 고르기">
+              <button type="button" data-sensitivity="dull" aria-pressed="false">둔하게</button>
+              <button type="button" data-sensitivity="normal" class="selected" aria-pressed="true">보통</button>
+              <button type="button" data-sensitivity="sensitive" aria-pressed="false">민감하게</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <button class="phone-light" id="phoneLightBtn" type="button">응원봉이 없으면 휴대폰 화면으로 응원하기</button>
+
+      <button class="big-step step1" id="connectBtn" type="button">
+        <span class="num" id="connectNum">1</span>
+        <span><span class="label" id="connectLabel">응원봉 연결</span>
+        <span class="sub" id="connectSub">응원봉을 연결 모드(보통 파란 깜박임)로 만들고 누르세요</span></span>
+      </button>
+      <p class="step-note">목록에서 응원봉 이름을 고르세요. 어느 가수의 응원봉이든 다 돼요. 하나씩 반복하면 최대 10개까지 전부 같은 색으로 바뀌어요. 연결 모드로 안 들어가면 응원봉 설명서의 연결 방법을 확인해주세요.</p>
+
+      <section class="card" aria-labelledby="stickListTitle">
+        <h2 id="stickListTitle">연결된 응원봉: 0개</h2>
+        <div id="stickList"></div>
+        <p class="removed-note" id="removedNote" hidden></p>
+        <p class="hint">회식 자리에서도, 공연장에서도, 집회에서도, 교회에서도 폰 하나가 연결된 응원봉 전부에 같은 색 신호를 보내요. 어떤 가수의 응원봉이든 처음 보는 방식은 색 방법을 자동으로 시험해서 찾아요.</p>
+      </section>
+
+      <section class="card test-card" id="testCard" hidden aria-labelledby="testTitle">
+        <h2 id="testTitle">색 방법 찾는 중</h2>
+        <p class="test-lead" id="testLead">응원봉이 빨갛게 켜졌나요?</p>
+        <p class="hint" id="testProgress"></p>
+        <div class="test-buttons">
+          <button type="button" id="testYesBtn" class="test-yes">네, 빨갛게 켜졌어요</button>
+          <button type="button" id="testNoBtn">아니요, 다음 방법</button>
+        </div>
+        <button type="button" id="testStopBtn" class="test-stop">그만 찾기</button>
+      </section>
+
+      <button class="big-step step2" id="musicBtn" type="button">
+        <span class="num" id="musicNum">2</span>
+        <span><span class="label" id="musicLabel">음악 듣기 시작</span>
+        <span class="sub" id="musicSub">누르면 허락 창이 떠요. &lsquo;허용&rsquo;을 누르세요</span></span>
+      </button>
+      <p class="step-note">휴대폰이 노래 소리를 듣고 박자를 찾아요. 회식 자리 노래방, 공연장 스피커, 찬양 소리 모두 돼요.</p>
+
+      <div class="step3">
+        <span class="num">3</span>
+        <span><span class="label">노래 틀고 다 같이 부르기</span>
+        <span class="sub">박자에 맞춰 응원봉이 전부 같은 색으로 바뀌어요</span></span>
+      </div>
+
+      <section class="card mic-guide" id="micGuide" hidden aria-labelledby="micGuideTitle">
+        <h2 id="micGuideTitle">마이크 허락이 막혀 있어요</h2>
+        <p class="lead">아래 3가지만 하면 돼요.</p>
+
+        <div class="mic-step">
+          <span class="num">1</span>
+          <svg width="86" height="40" viewBox="0 0 86 40" aria-hidden="true">
+            <rect x="2" y="6" width="82" height="28" rx="14" fill="#eef6ff" stroke="#bcd6f2" stroke-width="2"></rect>
+            <circle cx="18" cy="20" r="11" fill="none" stroke="#e83e8c" stroke-width="3"></circle>
+            <circle cx="18" cy="20" r="3.5" fill="#10233d"></circle>
+            <rect x="36" y="16" width="38" height="8" rx="4" fill="#bcd6f2"></rect>
+          </svg>
+          <span class="txt">주소창 왼쪽 아이콘 누르기<small>화면 맨 위, 주소 왼쪽에 있어요</small></span>
+        </div>
+
+        <div class="mic-step">
+          <span class="num">2</span>
+          <svg width="86" height="40" viewBox="0 0 86 40" aria-hidden="true">
+            <g stroke="#10233d" stroke-width="3" stroke-linecap="round">
+              <line x1="14" y1="12" x2="72" y2="12"></line>
+              <line x1="14" y1="28" x2="72" y2="28"></line>
+            </g>
+            <circle cx="30" cy="12" r="6" fill="#ffffff" stroke="#e83e8c" stroke-width="3"></circle>
+            <circle cx="56" cy="28" r="6" fill="#ffffff" stroke="#e83e8c" stroke-width="3"></circle>
+          </svg>
+          <span class="txt">&lsquo;권한&rsquo; 누르기</span>
+        </div>
+
+        <div class="mic-step">
+          <span class="num">3</span>
+          <svg width="86" height="40" viewBox="0 0 86 40" aria-hidden="true">
+            <rect x="8" y="10" width="10" height="16" rx="5" fill="#10233d"></rect>
+            <path d="M4 20a9 9 0 0 0 18 0" fill="none" stroke="#10233d" stroke-width="3" stroke-linecap="round"></path>
+            <line x1="13" y1="30" x2="13" y2="36" stroke="#10233d" stroke-width="3" stroke-linecap="round"></line>
+            <rect x="38" y="9" width="42" height="22" rx="11" fill="#087a4b"></rect>
+            <circle cx="69" cy="20" r="8" fill="#ffffff"></circle>
+          </svg>
+          <span class="txt">마이크를 &lsquo;허용&rsquo;으로 바꾸기</span>
+        </div>
+
+        <p class="again">다 했으면 위 2번 버튼을 다시 누르세요.</p>
+      </section>
+
+      <section class="card" aria-labelledby="colorTitle">
+        <h2 id="colorTitle">색 직접 고르기</h2>
+        <div class="colors" id="colorGrid"></div>
+        <p class="hint" id="colorHint">1번 연결이 끝나면 누를 수 있어요.</p>
+      </section>
+
+      <section class="card" aria-labelledby="autoTitle">
+        <h2 id="autoTitle">혼자 색 바뀌기</h2>
+        <div class="auto-row">
+          <button class="auto" id="autoBtn" type="button" disabled>자동 시작</button>
+          <div class="speeds" id="speedRow" role="group" aria-label="속도 고르기">
+            <button type="button" data-ms="1000">느리게</button>
+            <button type="button" data-ms="500" class="selected">보통</button>
+            <button type="button" data-ms="250">빠르게</button>
+          </div>
+        </div>
+      </section>
+
+      <button class="disconnect" id="disconnectBtn" type="button" disabled>모두 연결 끊기</button>
+
+      <details class="card log-card">
+        <summary>문제가 생기면 여기를 눌러 기록 복사하기</summary>
+        <div class="log-body">
+          <pre id="log" aria-live="polite"></pre>
+          <div class="row">
+            <button id="copyLogBtn" type="button">기록 전체 복사</button>
+            <button id="clearLogBtn" type="button">기록 지우기</button>
+          </div>
+          <p class="hint" id="copyHint">복사한 기록을 그대로 보내주시면 원인을 찾을 수 있어요.</p>
+        </div>
+      </details>
+
+      <footer>응원봉이 이상하면 전원을 껐다 켜면 원래대로 돌아와요.</footer>
+    </main>
+
+    <div id="phoneLight" hidden role="button" aria-label="휴대폰 화면 응원봉. 눌러서 닫기" tabindex="0">
+      <div class="glow" aria-hidden="true"></div>
+      <p class="close-hint">화면을 누르면 닫혀요</p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // 공통 응원봉: 어떤 기기든 목록에서 고르고, 연결 뒤 색 통로를 탐색한다.
+        // 실기기 확인된 방식(fe01 서비스의 ff01 특성에 [R,G,B,00])은 우선 확정하고,
+        // 처음 보는 응원봉은 알려진 형식들을 하나씩 시험해 사용자가 확인하면 확정한다.
+        var KNOWN_SERVICES = [
+          "0001fe01-0000-1000-8000-00805f9800c4",
+          "0001fe02-0000-1000-8000-00805f9800c4",
+          "0001fe03-0000-1000-8000-00805f9800c4",
+          "0001fe04-0000-1000-8000-00805f9800c4",
+          "0001fe05-0000-1000-8000-00805f9800c4",
+          "0001fe06-0000-1000-8000-00805f9800c4"
+        ];
+        var KNOWN_COLOR_SERVICE = KNOWN_SERVICES[0];
+        var KNOWN_COLOR_CHAR = "0001ff01-0000-1000-8000-00805f9800c4";
+        var NORDIC_UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+
+        // 웹 블루투스는 미리 선언한 서비스만 탐색할 수 있어서,
+        // 응원봉·LED 기기가 흔히 쓰는 서비스 범위를 넓게 선언한다.
+        var OPTIONAL_SERVICES = KNOWN_SERVICES.slice();
+        (function () {
+          var i;
+          for (i = 0xff00; i <= 0xffff; i++) OPTIONAL_SERVICES.push(i);
+          for (i = 0xfe00; i <= 0xfeff; i++) OPTIONAL_SERVICES.push(i);
+          [0xf000, 0xe000, 0xd000, 0xc000, 0xb000, 0xa000, 0x9000, 0x8000,
+           0x7000, 0x6000, 0x5000, 0x4000, 0x3000, 0x2000, 0x1000].forEach(function (v) {
+            OPTIONAL_SERVICES.push(v);
+          });
+          OPTIONAL_SERVICES.push(NORDIC_UART_SERVICE);
+          OPTIONAL_SERVICES.push("49535343-fe7d-4ae5-8fa9-9fafd205e455");
+          OPTIONAL_SERVICES.push("00010203-0405-0607-0809-0a0b0c0d1910");
+        })();
+
+        // 색이 아닌 용도(업데이트·페어링 등) 서비스는 시험 전송에서 제외한다.
+        var EXCLUDED_SERVICES = ["fe59", "fe2c", "fe95", "fe9f", "feaa", "feaf", "febe", "fea0", "fe8f", "fe18"];
+
+        // 알려진 색 전송 형식들. 색은 기본색만 쓰므로 형식만 바꿔 시험한다.
+        var FORMATS = [
+          { id: "rgb0", label: "[빨강,초록,파랑,0]", bytes: function (r, g, b) { return [r, g, b, 0]; } },
+          { id: "rgb", label: "[빨강,초록,파랑]", bytes: function (r, g, b) { return [r, g, b]; } },
+          { id: "oneRgb", label: "[1,빨강,초록,파랑]", bytes: function (r, g, b) { return [1, r, g, b]; } },
+          { id: "elk", label: "LED 공통 형식 A", bytes: function (r, g, b) { return [0x7e, 0, 5, 3, r, g, b, 0, 0xef]; } },
+          { id: "magic", label: "LED 공통 형식 B", bytes: function (r, g, b) { return [0x56, r, g, b, 0, 0xf0, 0xaa]; } },
+          { id: "zeroRgb", label: "[0,빨강,초록,파랑]", bytes: function (r, g, b) { return [0, r, g, b]; } },
+          { id: "rgb255", label: "[빨강,초록,파랑,255]", bytes: function (r, g, b) { return [r, g, b, 255]; } },
+          { id: "ffRgb", label: "[255,빨강,초록,파랑]", bytes: function (r, g, b) { return [255, r, g, b]; } }
+        ];
+        function formatById(id) {
+          return FORMATS.filter(function (f) { return f.id === id; })[0] || FORMATS[0];
+        }
+        function formatBytes(id, rgb) {
+          return new Uint8Array(formatById(id).bytes(rgb[0], rgb[1], rgb[2]));
+        }
+        function shortUuid(uuid) {
+          var m = /^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/i.exec(uuid || "");
+          return m ? m[1].toLowerCase() : String(uuid || "");
+        }
+        function isExcludedService(uuid) {
+          return EXCLUDED_SERVICES.indexOf(shortUuid(uuid)) >= 0;
+        }
+
+        // 색은 제한적으로: 기본 6색 + 흰색/끄기만 쓴다.
+        var COLORS = [
+          { name: "빨강", rgb: [255, 0, 0], css: "#ff2b2b", ink: "#ffffff" },
+          { name: "노랑", rgb: [255, 210, 0], css: "#ffd200", ink: "#3a2c00" },
+          { name: "초록", rgb: [0, 255, 0], css: "#1fd65f", ink: "#ffffff" },
+          { name: "하늘", rgb: [53, 182, 255], css: "#35b6ff", ink: "#03233d" },
+          { name: "파랑", rgb: [0, 0, 255], css: "#2b6bff", ink: "#ffffff" },
+          { name: "분홍", rgb: [255, 93, 162], css: "#ff5da2", ink: "#ffffff" },
+          { name: "흰색", rgb: [255, 255, 255], css: "#ffffff", ink: "#10233d" },
+          { name: "끄기", rgb: [0, 0, 0], css: "#222222", ink: "#ffffff" }
+        ];
+        var CYCLE = COLORS.slice(0, 6);
+        // 장면별 색·속도·민감도. 연결 방법은 장면과 상관없이 같다.
+        var MODES = {
+          party:     { label: "회식 · 노래방", palette: [0, 1, 2, 3, 4, 5], autoMs: 250, sensitivity: "sensitive",
+                       hint: "회식·노래방 모드예요. 신나는 색이 빠르게 바뀌고, 작은 노래 소리에도 박자를 잡아요." },
+          concert:   { label: "공연", palette: [3, 5, 1, 2, 4, 0], autoMs: 500, sensitivity: "normal",
+                       hint: "공연 모드예요. 노래 박자에 맞춰 색이 바뀌어요." },
+          gathering: { label: "소규모 집회", palette: [3, 6, 4, 6], autoMs: 1000, sensitivity: "dull",
+                       hint: "소규모 집회 모드예요. 하늘·흰색·파랑으로 천천히 바뀌어 다 같이 색이 통일돼요. 구호 소리에는 둔하게 반응해요." },
+          church:    { label: "교회 찬양", palette: [1, 6, 5, 3], autoMs: 1000, sensitivity: "sensitive",
+                       hint: "교회 찬양 모드예요. 노랑·흰색 같은 따뜻한 색이 은은하게 바뀌어요. 찬양이 조용하면 아래 '혼자 색 바뀌기'를 켜두세요." }
+        };
+        var activePalette = MODES.concert.palette.map(function (i) { return COLORS[i]; });
+
+        var $ = function (id) { return document.getElementById(id); };
+        var logEl = $("log");
+
+        // 응원봉 여러 개 동시 연결: 폰 하나가 최대 10개에 같은 색 신호를 보낸다.
+        // sticks 항목: { seq, device, char, formatId, locked, candidates, name,
+        //                state(connecting/connected/testing/failed/reconnecting),
+        //                intentional, reconnecting, lastKey }
+        var MAX_STICKS = 10;
+        var sticks = [];
+        var nextSeq = 1;
+        var connecting = false;
+        var activeTest = null; // { stick, combos, index } — 색 방법 시험은 한 번에 하나씩
+
+        var pendingColor = null;
+        var writing = false;
+        var lastWriteAt = 0;
+        var currentColor = COLORS[3]; // 하늘색 — 새로 붙은 응원봉을 이 색으로 맞춘다
+        var MIN_WRITE_GAP = 60;
+
+        var autoTimer = null;
+        var autoMs = 500;
+        var cycleIndex = 0;
+        var wakeLock = null;
+
+        // 음악 듣기
+        var micStream = null;
+        var audioCtx = null;
+        var analyser = null;
+        var listening = false;
+        var rafId = null;
+        var freqData = null;
+        var timeData = null;
+        var bassAvg = 0;
+        var lastBeatAt = 0;
+        var lastAnalyseAt = 0;
+        var quietSince = 0;
+
+        // 조용한 방의 마이크 잡음이 박자로 잡히지 않도록 절대 기준을 둔다.
+        // 민감도는 절대 기준만 바꾸고, 평소 평균 대비 1.8배 조건은 항상 유지한다.
+        var SENSITIVITIES = {
+          dull: { label: "둔하게", rmsFloor: 0.042, bassFloor: 132 },
+          normal: { label: "보통", rmsFloor: 0.026, bassFloor: 112 },
+          sensitive: { label: "민감하게", rmsFloor: 0.016, bassFloor: 88 }
+        };
+        var sensitivityKey = "normal";
+        var BEAT_RATIO = 1.8;
+        var MIN_BEAT_GAP_MS = 250;
+
+        function currentSensitivity() {
+          return SENSITIVITIES[sensitivityKey] || SENSITIVITIES.normal;
+        }
+        function meterPercent(rms) {
+          return Math.min(100, Math.sqrt(Math.max(0, rms)) * 220);
+        }
+        function updateSensitivityUi() {
+          var setting = currentSensitivity();
+          $("meterThreshold").style.left = meterPercent(setting.rmsFloor) + "%";
+          var buttons = $("sensitivityButtons").querySelectorAll("button");
+          Array.prototype.forEach.call(buttons, function (button) {
+            var selected = button.getAttribute("data-sensitivity") === sensitivityKey;
+            button.classList.toggle("selected", selected);
+            button.setAttribute("aria-pressed", selected ? "true" : "false");
+          });
+        }
+
+        function stamp() {
+          var d = new Date();
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+        }
+        function log(msg) {
+          logEl.textContent += "[" + stamp() + "] " + msg + "\n";
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+        function errText(e) {
+          if (!e) return "알 수 없는 오류";
+          return (e.name ? e.name + ": " : "") + (e.message || String(e));
+        }
+        function delay(ms) {
+          return new Promise(function (resolve) { setTimeout(resolve, ms); });
+        }
+        function setStatus(text, kind) {
+          var el = $("statusText");
+          el.textContent = text;
+          el.className = "status" + (kind ? " " + kind : "");
+        }
+        function setOrb(rgb) {
+          var css = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+          $("orb").style.fill = css;
+          $("orbGlow").style.fill = css;
+        }
+        function pulseOrb() {
+          var g = $("orbGroup");
+          g.style.transform = "scale(1.14)";
+          setTimeout(function () { g.style.transform = "scale(1)"; }, 110);
+        }
+        function nextCycleColor() {
+          var color = activePalette[cycleIndex % activePalette.length];
+          cycleIndex = (cycleIndex + 1) % activePalette.length;
+          return color;
+        }
+
+        function connectedCount() {
+          return sticks.filter(function (s) { return s.state === "connected"; }).length;
+        }
+        function hasConnected() { return connectedCount() > 0; }
+        function countStatus() {
+          var n = connectedCount();
+          if (listening) return "음악 듣는 중! 연결된 응원봉 " + n + "개가 박자마다 같이 바뀌어요";
+          return "연결된 응원봉: " + n + "개! 이제 2번 버튼을 누르세요";
+        }
+        function noteRemoved(text) {
+          var el = $("removedNote");
+          el.textContent = text;
+          el.hidden = false;
+        }
+        // 전송 실패·재연결 실패한 응원봉을 목록에서 빼고 그 사실을 화면에 남긴다.
+        function removeStick(stick, reason) {
+          if (sticks.indexOf(stick) < 0) return;
+          if (activeTest && activeTest.stick === stick) activeTest = null;
+          sticks = sticks.filter(function (s) { return s !== stick; });
+          log(reason);
+          noteRemoved(reason);
+          updateButtons();
+        }
+        function renderStickList() {
+          $("stickListTitle").textContent = "연결된 응원봉: " + connectedCount() + "개";
+          var list = $("stickList");
+          list.textContent = "";
+          if (!sticks.length) {
+            var empty = document.createElement("p");
+            empty.className = "hint";
+            empty.style.marginTop = "0";
+            empty.textContent = "아직 연결된 응원봉이 없어요. 위 1번 버튼으로 하나씩 연결하세요.";
+            list.appendChild(empty);
+            return;
+          }
+          sticks.forEach(function (stick) {
+            var row = document.createElement("div");
+            row.className = "stick-row";
+            var dot = document.createElement("span");
+            dot.className = "stick-dot" + (stick.state === "connected" ? "" : " busy");
+            var info = document.createElement("div");
+            info.className = "stick-info";
+            var name = document.createElement("div");
+            name.className = "stick-name";
+            name.textContent = stick.seq + "번 응원봉 ";
+            var small = document.createElement("small");
+            small.textContent = stick.name;
+            name.appendChild(small);
+            var state = document.createElement("div");
+            state.className = "stick-state";
+            state.textContent = stick.state === "connected" ? "연결됨 — 같이 색이 바뀌어요"
+              : stick.state === "connecting" ? "연결 중…"
+              : stick.state === "testing" ? "색 방법 찾는 중 — 아래 질문에 답해주세요"
+              : stick.state === "failed" ? "색 방법을 못 찾았어요 — 기록을 복사해 보내주세요"
+              : "다시 연결 중…";
+            info.appendChild(name);
+            info.appendChild(state);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "stick-disconnect";
+            btn.textContent = "끊기";
+            btn.setAttribute("data-seq", String(stick.seq));
+            btn.setAttribute("aria-label", stick.seq + "번 응원봉 연결 끊기");
+            row.appendChild(dot);
+            row.appendChild(info);
+            row.appendChild(btn);
+            list.appendChild(row);
+          });
+        }
+
+        function updateButtons() {
+          var supported = !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+          var n = connectedCount();
+          var full = sticks.length >= MAX_STICKS;
+          var connectBtn = $("connectBtn");
+          connectBtn.disabled = !supported || connecting || full;
+          connectBtn.className = "big-step step1" + (full ? " done" : "");
+          $("connectNum").textContent = full ? "✓" : "1";
+          $("connectLabel").textContent = connecting ? "연결 중…"
+            : full ? "최대 10개 연결됐어요"
+            : n > 0 ? "응원봉 하나 더 연결"
+            : "응원봉 연결";
+          $("connectSub").textContent = connecting
+            ? "목록에서 응원봉 이름을 누르세요"
+            : full ? "연결된 응원봉: " + n + "개 · 이제 2번 버튼을 누르세요"
+            : n > 0 ? "연결된 응원봉: " + n + "개 · 다음 응원봉을 연결 모드로 만드세요"
+            : "응원봉을 연결 모드(보통 파란 깜박임)로 만들고 누르세요";
+
+          var musicBtn = $("musicBtn");
+          musicBtn.className = "big-step step2" + (listening ? " done" : "");
+          $("musicNum").textContent = listening ? "✓" : "2";
+          $("musicLabel").textContent = listening ? "음악 듣는 중!" : "음악 듣기 시작";
+          $("musicSub").textContent = listening
+            ? "노래 박자에 맞춰 색이 바뀌어요. 멈추려면 다시 누르세요"
+            : "누르면 허락 창이 떠요. ‘허용’을 누르세요";
+
+          $("disconnectBtn").disabled = sticks.length === 0;
+          $("autoBtn").disabled = false;
+          var colorBtns = $("colorGrid").querySelectorAll("button");
+          Array.prototype.forEach.call(colorBtns, function (b) { b.disabled = false; });
+          $("colorHint").textContent = hasConnected()
+            ? "색을 누르면 연결된 응원봉 " + n + "개와 휴대폰 화면이 같이 그 색으로 켜져요."
+            : "응원봉을 연결하지 않아도 색을 누르면 위 응원봉 그림과 휴대폰 화면 색이 바뀌어요.";
+          renderStickList();
+          renderTest();
+        }
+
+        // ---------- 화면 꺼짐 방지 ----------
+        function requestWakeLock() {
+          if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+          if (wakeLock) return;
+          navigator.wakeLock.request("screen").then(function (lock) {
+            wakeLock = lock;
+            lock.addEventListener("release", function () { wakeLock = null; });
+          }).catch(function () {});
+        }
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible" && (hasConnected() || listening)) requestWakeLock();
+        });
+
+        // ---------- 색 보내기 (연결된 전부에게 동시에, 최신 색만, 최소 간격 유지) ----------
+        function sendColor(color) {
+          currentColor = color;
+          setOrb(color.rgb);
+          var screen = $("phoneLight");
+          if (!screen.hidden) {
+            screen.style.backgroundColor = color.css;
+            screen.style.color = color.ink;
+          }
+          queueColor(color);
+        }
+        function queueColor(color) {
+          if (!hasConnected()) return;
+          pendingColor = color;
+          processQueue();
+        }
+        function processQueue() {
+          if (writing || !pendingColor) return;
+          var item = pendingColor;
+          pendingColor = null;
+          var key = item.rgb.join(",");
+          // 이미 이 색인 응원봉은 건너뛴다. 새로 붙은 응원봉(lastKey 없음)만 받는다.
+          var targets = sticks.filter(function (s) {
+            return s.state === "connected" && s.char && s.lastKey !== key;
+          });
+          if (!targets.length) { processQueue(); return; }
+          writing = true;
+          var wait = Math.max(0, MIN_WRITE_GAP - (Date.now() - lastWriteAt));
+          delay(wait).then(function () {
+            // 전부에게 같은 신호를 동시에 보낸다. 하나가 실패해도 나머지는 계속 간다.
+            return Promise.all(targets.map(function (stick) {
+              return writeOnce(stick, item.rgb).then(function () {
+                stick.lastKey = key;
+              }, function (e) {
+                handleWriteFailure(stick, item, e);
+              });
+            }));
+          }).then(function () {
+            lastWriteAt = Date.now();
+            writing = false;
+            processQueue();
+          });
+        }
+        function writeToChar(ch, data, preferAck) {
+          var props = ch.properties || {};
+          if (preferAck && props.write && typeof ch.writeValueWithResponse === "function") {
+            return ch.writeValueWithResponse(data);
+          }
+          if (props.writeWithoutResponse && typeof ch.writeValueWithoutResponse === "function") {
+            return ch.writeValueWithoutResponse(data);
+          }
+          if (typeof ch.writeValueWithResponse === "function") {
+            return ch.writeValueWithResponse(data);
+          }
+          return ch.writeValue(data);
+        }
+        function writeOnce(stick, rgb) {
+          return writeToChar(stick.char, formatBytes(stick.formatId, rgb), false);
+        }
+        function handleWriteFailure(stick, item, e) {
+          if (sticks.indexOf(stick) < 0) return;
+          log(stick.seq + "번 응원봉 색 보내기 실패 (" + item.name + ") — " + errText(e));
+          stick.char = null;
+          stick.lastKey = "";
+          attemptReconnect(stick);
+        }
+
+        // ---------- 1번: 응원봉 연결 (누를 때마다 1개씩 추가, 최대 10개) ----------
+        function withTimeout(promise, ms) {
+          return Promise.race([
+            promise,
+            delay(ms).then(function () { throw new Error("시간이 너무 오래 걸려요"); })
+          ]);
+        }
+        function attachDeviceListener(stick) {
+          stick.device.addEventListener("gattserverdisconnected", function () {
+            if (stick.intentional || sticks.indexOf(stick) < 0) return;
+            if (stick.state === "connecting") return; // 첫 연결 실패는 연결 흐름이 처리한다
+            log(stick.seq + "번 응원봉 연결이 끊어졌어요.");
+            stick.char = null;
+            stick.lastKey = "";
+            attemptReconnect(stick);
+          });
+        }
+        function lockStick(stick, candidate, formatId) {
+          stick.char = candidate.char;
+          stick.formatId = formatId;
+          stick.locked = {
+            serviceUuid: candidate.serviceUuid,
+            charUuid: candidate.charUuid,
+            formatId: formatId
+          };
+          stick.state = "connected";
+          stick.lastKey = "";
+        }
+        function propText(props) {
+          var names = [];
+          if (props.write) names.push("쓰기");
+          if (props.writeWithoutResponse) names.push("빠른쓰기");
+          if (props.read) names.push("읽기");
+          if (props.notify) names.push("알림");
+          return names.join("/") || "기타";
+        }
+        // 연결 뒤 서비스/특성을 탐색해 쓰기 가능한 색 통로 후보를 모은다.
+        // 확인된 방식이면 바로 확정, 재연결이면 확정해둔 방식을 복원,
+        // 처음 보는 응원봉이면 시험(testing) 상태로 넘긴다.
+        function discoverStick(stick) {
+          return stick.device.gatt.connect().then(function (server) {
+            return server.getPrimaryServices().catch(function () { return []; });
+          }).then(function (services) {
+            var candidates = [];
+            var chain = Promise.resolve();
+            services.forEach(function (service) {
+              chain = chain.then(function () {
+                return service.getCharacteristics().then(function (chars) {
+                  chars.forEach(function (ch) {
+                    var props = ch.properties || {};
+                    log("  통로 " + shortUuid(service.uuid) + " / " + shortUuid(ch.uuid) + " (" + propText(props) + ")");
+                    if ((props.write || props.writeWithoutResponse) && !isExcludedService(service.uuid)) {
+                      candidates.push({
+                        serviceUuid: service.uuid,
+                        charUuid: ch.uuid,
+                        char: ch,
+                        properties: props
+                      });
+                    }
+                  });
+                }).catch(function (e) {
+                  log("  서비스 " + shortUuid(service.uuid) + " 통로 확인 실패 — " + errText(e));
+                });
+              });
+            });
+            return chain.then(function () { return candidates; });
+          }).then(function (candidates) {
+            stick.candidates = candidates;
+            log(stick.seq + "번 응원봉에서 쓸 수 있는 색 통로 후보: " + candidates.length + "개");
+            var known = candidates.filter(function (c) {
+              return c.serviceUuid === KNOWN_COLOR_SERVICE && c.charUuid === KNOWN_COLOR_CHAR;
+            })[0];
+            if (known) {
+              lockStick(stick, known, "rgb0");
+              log(stick.seq + "번 응원봉은 확인된 방식이라 바로 확정했어요.");
+              return stick;
+            }
+            if (stick.locked) {
+              var restore = candidates.filter(function (c) {
+                return c.serviceUuid === stick.locked.serviceUuid && c.charUuid === stick.locked.charUuid;
+              })[0];
+              if (restore) {
+                lockStick(stick, restore, stick.locked.formatId);
+                return stick;
+              }
+            }
+            stick.char = null;
+            stick.formatId = null;
+            stick.state = candidates.length ? "testing" : "failed";
+            return stick;
+          });
+        }
+
+        // ---------- 처음 보는 응원봉: 색 방법 시험 ----------
+        function candidateScore(c) {
+          var score = 100;
+          if (KNOWN_SERVICES.indexOf(c.serviceUuid) >= 0) score = 0;
+          var order = ["fff0", "ffe0", "ff00", "ffd0", "ffc0", "ffb0", "ffa0", "ff90", "ff80", "fe01"];
+          var idx = order.indexOf(shortUuid(c.serviceUuid));
+          if (idx >= 0) score = Math.min(score, 10 + idx);
+          if (c.serviceUuid === NORDIC_UART_SERVICE) score = Math.min(score, 12);
+          if (["fff3", "ffe1", "ff01", "ffd1", "ffc1", "ffb1"].indexOf(shortUuid(c.charUuid)) >= 0) score -= 3;
+          if (c.properties && c.properties.writeWithoutResponse) score -= 1;
+          return score;
+        }
+        function formatsFor(c) {
+          if (shortUuid(c.serviceUuid) === "fff0") {
+            return ["elk", "magic", "rgb0", "rgb", "oneRgb", "zeroRgb", "rgb255", "ffRgb"];
+          }
+          return ["rgb0", "rgb", "oneRgb", "elk", "magic", "zeroRgb", "rgb255", "ffRgb"];
+        }
+        function buildCombos(candidates) {
+          var sorted = candidates.slice()
+            .sort(function (a, b) { return candidateScore(a) - candidateScore(b); })
+            .slice(0, 6);
+          var combos = [];
+          for (var round = 0; round < FORMATS.length; round++) {
+            sorted.forEach(function (c) {
+              combos.push({ candidate: c, formatId: formatsFor(c)[round] });
+            });
+          }
+          return combos.slice(0, 30);
+        }
+        function renderTest() {
+          var card = $("testCard");
+          if (!activeTest) { card.hidden = true; return; }
+          card.hidden = false;
+          $("testLead").textContent =
+            activeTest.stick.seq + "번 응원봉(" + activeTest.stick.name + ")이 빨갛게 켜졌나요?";
+          $("testProgress").textContent =
+            "방법 " + (activeTest.index + 1) + " / " + activeTest.combos.length +
+            " 시험 중이에요. 켜졌으면 ‘네’, 아니면 ‘아니요’를 누르세요.";
+        }
+        function startNextTest() {
+          if (activeTest) { renderTest(); return; }
+          var stick = sticks.filter(function (s) { return s.state === "testing"; })[0];
+          if (!stick) { renderTest(); return; }
+          activeTest = { stick: stick, combos: buildCombos(stick.candidates || []), index: 0 };
+          log(stick.seq + "번 응원봉 색 방법 찾기 시작 — 방법 " + activeTest.combos.length + "가지");
+          setStatus(stick.seq + "번 응원봉 색 방법 찾는 중 — 빨갛게 켜졌는지 봐주세요", "busy");
+          updateButtons();
+          $("testCard").scrollIntoView({ behavior: "smooth", block: "center" });
+          sendTestCombo();
+        }
+        function sendTestCombo() {
+          if (!activeTest) return;
+          var stick = activeTest.stick;
+          if (sticks.indexOf(stick) < 0 || stick.state !== "testing") {
+            activeTest = null;
+            startNextTest();
+            return;
+          }
+          if (activeTest.index >= activeTest.combos.length) {
+            finishTestFailed(stick);
+            return;
+          }
+          var combo = activeTest.combos[activeTest.index];
+          renderTest();
+          log("색 방법 시험 " + (activeTest.index + 1) + "/" + activeTest.combos.length + ": " +
+            shortUuid(combo.candidate.serviceUuid) + "/" + shortUuid(combo.candidate.charUuid) +
+            " " + formatById(combo.formatId).label + " → 빨강 전송");
+          setOrb([255, 0, 0]);
+          pulseOrb();
+          writeToChar(combo.candidate.char, formatBytes(combo.formatId, [255, 0, 0]), true)
+            .catch(function (e) {
+              log("  이 방법은 전송 실패 — " + errText(e));
+              if (activeTest && activeTest.stick === stick) {
+                activeTest.index++;
+                delay(250).then(sendTestCombo);
+              }
+            });
+        }
+        function finishTestFailed(stick) {
+          stick.state = "failed";
+          if (activeTest && activeTest.stick === stick) activeTest = null;
+          log("✘ " + stick.seq + "번 응원봉 색 방법을 못 찾았어요.");
+          noteRemoved(stick.seq + "번 응원봉은 색 방법을 못 찾았어요. 아래 기록을 복사해 보내주시면 그 응원봉 방식을 추가할 수 있어요.");
+          setStatus(hasConnected() ? countStatus()
+            : stick.seq + "번 응원봉 색 방법을 못 찾았어요. 기록을 복사해 보내주세요",
+            hasConnected() ? "on" : "busy");
+          updateButtons();
+          startNextTest();
+        }
+        $("testYesBtn").addEventListener("click", function () {
+          if (!activeTest) return;
+          var stick = activeTest.stick;
+          var combo = activeTest.combos[activeTest.index];
+          if (!combo) return;
+          lockStick(stick, combo.candidate, combo.formatId);
+          activeTest = null;
+          log("✔ " + stick.seq + "번 응원봉 색 방법 확정: " +
+            shortUuid(combo.candidate.serviceUuid) + "/" + shortUuid(combo.candidate.charUuid) +
+            " " + formatById(combo.formatId).label);
+          setStatus(listening
+            ? "연결된 응원봉: " + connectedCount() + "개! 음악 박자에 맞춰 전부 같이 바뀌어요"
+            : "연결된 응원봉: " + connectedCount() + "개! 더 연결하려면 1번, 음악은 2번을 누르세요", "on");
+          updateButtons();
+          queueColor(currentColor);
+          startNextTest();
+        });
+        $("testNoBtn").addEventListener("click", function () {
+          if (!activeTest) return;
+          activeTest.index++;
+          sendTestCombo();
+        });
+        $("testStopBtn").addEventListener("click", function () {
+          if (!activeTest) return;
+          var stick = activeTest.stick;
+          log(stick.seq + "번 응원봉 색 방법 찾기를 그만뒀어요.");
+          finishTestFailed(stick);
+        });
+        // 끊긴 응원봉만 따로 다시 붙인다. 나머지는 그동안 계속 색이 바뀐다.
+        // 다시 붙지 못하면 목록에서 빼고 화면에 표시한다.
+        function attemptReconnect(stick) {
+          if (stick.reconnecting || stick.state === "connecting") return;
+          if (sticks.indexOf(stick) < 0) return;
+          if (activeTest && activeTest.stick === stick) activeTest = null;
+          stick.reconnecting = true;
+          stick.state = "reconnecting";
+          log(stick.seq + "번 응원봉 다시 연결 시도 중…");
+          setStatus(stick.seq + "번 응원봉 다시 연결 중… 나머지는 계속 바뀌어요", "busy");
+          updateButtons();
+          delay(700).then(function () {
+            return withTimeout(discoverStick(stick), 10000);
+          }).then(function () {
+            stick.reconnecting = false;
+            if (stick.state === "testing") {
+              log(stick.seq + "번 응원봉 다시 연결됐지만 색 방법을 다시 찾아야 해요.");
+              updateButtons();
+              startNextTest();
+              return;
+            }
+            if (stick.state !== "connected") {
+              throw new Error("색 통로를 못 찾았어요");
+            }
+            log("✔ " + stick.seq + "번 응원봉 다시 연결 성공 — 연결된 응원봉: " + connectedCount() + "개");
+            setStatus(countStatus(), "on");
+            updateButtons();
+            queueColor(currentColor); // 지금 색으로 맞춰준다
+          }).catch(function (e) {
+            stick.reconnecting = false;
+            log("✘ " + stick.seq + "번 응원봉 다시 연결 실패 — " + errText(e));
+            try {
+              if (stick.device.gatt && stick.device.gatt.connected) stick.device.gatt.disconnect();
+            } catch (ignore) {}
+            removeStick(stick, stick.seq + "번 응원봉은 다시 연결이 안 돼 목록에서 뺐어요. 연결 모드로 만들고 1번 버튼으로 다시 연결하세요.");
+            if (!hasConnected()) {
+              setStatus("연결된 응원봉이 없어요. 1번 버튼으로 다시 연결하세요", "busy");
+            } else {
+              setStatus(countStatus(), "on");
+            }
+            updateButtons();
+          });
+        }
+
+        $("connectBtn").addEventListener("click", function () {
+          if (connecting || sticks.length >= MAX_STICKS) return;
+          connecting = true;
+          setStatus("목록에서 응원봉 이름을 누르세요", "busy");
+          updateButtons();
+          log("기기 목록 여는 중… 어떤 응원봉이든 고를 수 있어요 (지금 연결된 응원봉: " + connectedCount() + "개)");
+          var stick = null;
+          navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: OPTIONAL_SERVICES
+          }).then(function (dev) {
+            var already = sticks.filter(function (s) { return s.device.id === dev.id; })[0];
+            if (already) {
+              log("이미 연결된 응원봉(" + already.seq + "번)을 또 골랐어요.");
+              setStatus("그 응원봉은 이미 연결돼 있어요. 다른 응원봉을 연결 모드로 만들고 1번을 다시 누르세요", "busy");
+              return null;
+            }
+            stick = {
+              seq: nextSeq++,
+              device: dev,
+              char: null,
+              formatId: null,
+              locked: null,
+              candidates: [],
+              name: dev.name || "(이름 없음)",
+              state: "connecting",
+              intentional: false,
+              reconnecting: false,
+              lastKey: ""
+            };
+            sticks.push(stick);
+            attachDeviceListener(stick);
+            log(stick.seq + "번으로 고른 응원봉: " + stick.name);
+            setStatus(stick.seq + "번 응원봉 연결 중…", "busy");
+            updateButtons();
+            return withTimeout(discoverStick(stick), 12000);
+          }).then(function () {
+            connecting = false;
+            if (!stick) { updateButtons(); return; }
+            requestWakeLock();
+            if (stick.state === "testing") {
+              log(stick.seq + "번 응원봉은 처음 보는 방식이라 색 방법을 시험해요.");
+              updateButtons();
+              startNextTest();
+              return;
+            }
+            if (stick.state !== "connected") {
+              noteRemoved(stick.seq + "번 응원봉에서는 색 통로를 못 찾았어요. 아래 기록을 복사해 보내주시면 그 응원봉 방식을 추가할 수 있어요.");
+              setStatus(stick.seq + "번 응원봉 색 통로를 못 찾았어요. 기록을 복사해 보내주세요", "busy");
+              updateButtons();
+              return;
+            }
+            log("✔ " + stick.seq + "번 응원봉 연결 성공 — 연결된 응원봉: " + connectedCount() + "개");
+            setStatus(listening
+              ? "연결된 응원봉: " + connectedCount() + "개! 음악 박자에 맞춰 전부 같이 바뀌어요"
+              : "연결된 응원봉: " + connectedCount() + "개! 더 연결하려면 1번, 음악은 2번을 누르세요", "on");
+            updateButtons();
+            queueColor(currentColor); // 새 응원봉을 지금 색으로 맞춰 연결을 확인한다
+            pulseOrb();
+          }).catch(function (e) {
+            connecting = false;
+            if (stick) {
+              sticks = sticks.filter(function (s) { return s !== stick; });
+              try {
+                if (stick.device.gatt && stick.device.gatt.connected) stick.device.gatt.disconnect();
+              } catch (ignore) {}
+            }
+            if (e && e.name === "NotFoundError") {
+              log("목록에서 응원봉을 못 골랐어요. 연결 모드인지 확인해주세요.");
+              setStatus("응원봉을 못 찾았어요. 연결 모드(보통 파란 깜박임)인지 보고 1번을 다시 누르세요", "busy");
+            } else {
+              log("✘ 연결 실패 — " + errText(e));
+              setStatus("연결이 안 됐어요. 1번 버튼을 다시 눌러보세요", "busy");
+            }
+            updateButtons();
+          });
+        });
+
+        // 목록에서 개별 끊기
+        $("stickList").addEventListener("click", function (event) {
+          var btn = event.target.closest ? event.target.closest("button[data-seq]") : null;
+          if (!btn) return;
+          var seq = parseInt(btn.getAttribute("data-seq"), 10);
+          var stick = sticks.filter(function (s) { return s.seq === seq; })[0];
+          if (!stick) return;
+          stick.intentional = true;
+          if (activeTest && activeTest.stick === stick) activeTest = null;
+          sticks = sticks.filter(function (s) { return s !== stick; });
+          log(seq + "번 응원봉 연결을 끊었어요. 연결된 응원봉: " + connectedCount() + "개");
+          try {
+            if (stick.device.gatt && stick.device.gatt.connected) stick.device.gatt.disconnect();
+          } catch (ignore) {}
+          setStatus(hasConnected() ? countStatus() : "연결된 응원봉이 없어요. 1번 버튼부터 누르세요", hasConnected() ? "on" : "");
+          updateButtons();
+          startNextTest();
+        });
+
+        $("disconnectBtn").addEventListener("click", function () {
+          stopAuto();
+          stopListening();
+          activeTest = null;
+          var all = sticks;
+          sticks = [];
+          all.forEach(function (stick) {
+            stick.intentional = true;
+            try {
+              if (stick.device.gatt && stick.device.gatt.connected) stick.device.gatt.disconnect();
+            } catch (ignore) {}
+          });
+          log("응원봉 전부 연결을 끊었어요.");
+          setStatus("전부 연결을 끊었어요. 1번 버튼부터 다시 누르세요", "");
+          updateButtons();
+        });
+
+        // ---------- 2번: 음악 듣기 (누르는 즉시 허락 창) ----------
+        $("musicBtn").addEventListener("click", function () {
+          if (listening) {
+            stopListening();
+            setStatus(hasConnected() ? "음악 듣기를 멈췄어요. 연결된 응원봉: " + connectedCount() + "개" : "1번 버튼부터 누르세요", hasConnected() ? "on" : "");
+            updateButtons();
+            return;
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            log("이 화면에서는 마이크를 쓸 수 없어요.");
+            showMicGuide();
+            setStatus("마이크 허락이 막혀 있어요. 아래 그림대로 해보세요", "busy");
+            return;
+          }
+          setStatus("허락 창에서 ‘허용’을 누르세요", "busy");
+          log("마이크 허락 창 여는 중…");
+          // 버튼을 누른 그 순간 바로 요청해야 허락 창이 뜬다. 앞에 다른 일을 끼우지 않는다.
+          navigator.mediaDevices.getUserMedia({
+            audio: {
+              // 자동 음량 증폭이 켜지면 조용한 방의 잡음까지 커져 박자로 오인할 수 있다.
+              echoCancellation: { ideal: false },
+              noiseSuppression: { ideal: false },
+              autoGainControl: { ideal: false }
+            }
+          }).then(function (stream) {
+            micStream = stream;
+            $("micGuide").hidden = true;
+            startListening(stream);
+          }).catch(function (e) {
+            log("✘ 마이크 허락 실패 — " + errText(e));
+            if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) {
+              showMicGuide();
+              setStatus("마이크 허락이 막혀 있어요. 아래 그림대로 해보세요", "busy");
+            } else if (e && e.name === "NotFoundError") {
+              setStatus("마이크를 찾을 수 없어요", "busy");
+            } else {
+              showMicGuide();
+              setStatus("마이크가 안 열려요. 아래 그림대로 해보세요", "busy");
+            }
+            updateButtons();
+          });
+        });
+
+        function showMicGuide() {
+          $("micGuide").hidden = false;
+          $("micGuide").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function startListening(stream) {
+          stopAuto();
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            log("소리 분석을 쓸 수 없는 화면이에요.");
+            setStatus("이 화면에서는 음악 듣기가 안 돼요. Chrome에서 열어주세요", "busy");
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            micStream = null;
+            updateButtons();
+            return;
+          }
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var source = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          analyser.smoothingTimeConstant = 0.55;
+          source.connect(analyser);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+          timeData = new Uint8Array(analyser.fftSize);
+          bassAvg = currentSensitivity().bassFloor * 0.55;
+          lastBeatAt = 0;
+          quietSince = 0;
+          listening = true;
+          $("meterWrap").hidden = false;
+          updateSensitivityUi();
+          $("meterHint").textContent = "막대가 기준선을 넘고 박자가 확 튈 때만 색이 바뀌어요.";
+          log("✔ 마이크 허락 완료 — 음악 듣기 시작 (민감도: " + currentSensitivity().label + ")");
+          setStatus(hasConnected()
+            ? "음악 듣는 중! 연결된 응원봉 " + connectedCount() + "개가 박자마다 같이 바뀌어요. 노래를 틀거나 다 같이 부르세요"
+            : "음악 듣는 중! 이제 1번 버튼으로 응원봉을 연결하세요", "on");
+          updateButtons();
+          requestWakeLock();
+          analyse();
+        }
+
+        function stopListening() {
+          if (!listening && !micStream) return;
+          listening = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = null;
+          if (micStream) {
+            micStream.getTracks().forEach(function (t) { t.stop(); });
+            micStream = null;
+          }
+          analyser = null;
+          $("meterWrap").hidden = true;
+          $("meterFill").style.width = "0%";
+          log("음악 듣기 멈춤");
+          updateButtons();
+        }
+
+        function analyse() {
+          if (!listening || !analyser) return;
+          rafId = requestAnimationFrame(analyse);
+          var now = performance.now();
+          if (now - lastAnalyseAt < 30) return;
+          lastAnalyseAt = now;
+
+          // 들리는 소리 크기 (막대 표시)
+          analyser.getByteTimeDomainData(timeData);
+          var sumSq = 0;
+          for (var i = 0; i < timeData.length; i++) {
+            var v = (timeData[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          var rms = Math.sqrt(sumSq / timeData.length);
+          var setting = currentSensitivity();
+          $("meterFill").style.width = meterPercent(rms) + "%";
+
+          if (rms < setting.rmsFloor) {
+            if (!quietSince) quietSince = now;
+            if (now - quietSince > 4000) {
+              $("meterHint").textContent = "기준선 아래라 색을 바꾸지 않아요. 소리를 키우거나 휴대폰을 스피커 가까이 두세요.";
+            } else {
+              $("meterHint").textContent = "막대가 기준선을 넘고 박자가 확 튈 때만 색이 바뀌어요.";
+            }
+          } else {
+            quietSince = 0;
+            $("meterHint").textContent = "소리가 기준선을 넘었어요. 박자가 확 튈 때 색이 바뀌어요.";
+          }
+
+          // 박자 찾기: 절대 음량 기준을 넘은 상태에서
+          // 낮은 소리(쿵쿵)가 평소 평균의 1.8배 이상으로 급증할 때만 인정한다.
+          analyser.getByteFrequencyData(freqData);
+          var binHz = audioCtx.sampleRate / analyser.fftSize;
+          var lo = Math.max(1, Math.floor(40 / binHz));
+          var hi = Math.min(freqData.length - 1, Math.ceil(200 / binHz));
+          var bassSum = 0;
+          for (var b = lo; b <= hi; b++) bassSum += freqData[b];
+          var bass = bassSum / (hi - lo + 1);
+
+          if (!(bassAvg > 0)) bassAvg = setting.bassFloor * 0.55;
+          var loudEnough = rms >= setting.rmsFloor && bass >= setting.bassFloor;
+          var isBeat = loudEnough &&
+            bass >= bassAvg * BEAT_RATIO &&
+            now - lastBeatAt >= MIN_BEAT_GAP_MS;
+
+          // 평소 평균은 박자 사이의 낮은 수준을 따라가되,
+          // 큰 소리 쪽으로는 천천히만 올라가 급증 판정을 흐리지 않게 한다.
+          if (bass < bassAvg) {
+            bassAvg = bassAvg * 0.90 + bass * 0.10;
+          } else {
+            bassAvg = bassAvg * 0.985 + bass * 0.015;
+          }
+
+          if (isBeat) {
+            lastBeatAt = now;
+            var color = nextCycleColor();
+            sendColor(color);
+            pulseOrb();
+          }
+        }
+
+        // ---------- 박자 민감도 ----------
+        var sensitivityButtons = $("sensitivityButtons").querySelectorAll("button");
+        Array.prototype.forEach.call(sensitivityButtons, function (button) {
+          button.addEventListener("click", function () {
+            var key = button.getAttribute("data-sensitivity");
+            if (!SENSITIVITIES[key] || key === sensitivityKey) return;
+            sensitivityKey = key;
+            // 기준을 바꾼 직후 옛 평균 때문에 바로 오작동하지 않게 평균을 다시 잡는다.
+            bassAvg = currentSensitivity().bassFloor * 0.55;
+            lastBeatAt = performance.now();
+            quietSince = 0;
+            updateSensitivityUi();
+            log("박자 민감도: " + currentSensitivity().label);
+          });
+        });
+
+        // ---------- 색 직접 고르기 ----------
+        COLORS.forEach(function (color) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = color.name;
+          btn.style.background = color.css;
+          btn.style.color = color.ink;
+          btn.addEventListener("click", function () {
+            stopAuto();
+            stopListening();
+            log("색 버튼: " + color.name + " (연결된 응원봉 " + connectedCount() + "개에 전송)");
+            sendColor(color);
+            pulseOrb();
+            setStatus(!hasConnected()
+              ? "휴대폰 화면을 " + color.name + " 색으로 켰어요"
+              : color.name === "끄기"
+              ? "응원봉 " + connectedCount() + "개를 껐어요"
+              : "응원봉 " + connectedCount() + "개를 " + color.name + " 색으로 켰어요", "on");
+            updateButtons();
+          });
+          $("colorGrid").appendChild(btn);
+        });
+
+        // ---------- 혼자 색 바뀌기 ----------
+        function startAuto() {
+          if (autoTimer) return;
+          stopListening();
+          var first = nextCycleColor();
+          sendColor(first);
+          pulseOrb();
+          setStatus(hasConnected()
+            ? "응원봉 " + connectedCount() + "개가 같이 색이 바뀌는 중"
+            : "휴대폰 화면 색이 바뀌는 중 — 화면 응원봉을 켜보세요", "on");
+          autoTimer = setInterval(function () {
+            sendColor(nextCycleColor());
+            pulseOrb();
+          }, autoMs);
+          $("autoBtn").textContent = "자동 멈추기";
+          $("autoBtn").className = "auto running";
+          log("자동 색 순환 시작");
+          requestWakeLock();
+          updateButtons();
+        }
+        function stopAuto() {
+          if (!autoTimer) return;
+          clearInterval(autoTimer);
+          autoTimer = null;
+          $("autoBtn").textContent = "자동 시작";
+          $("autoBtn").className = "auto";
+          log("자동 색 순환 멈춤");
+        }
+        $("autoBtn").addEventListener("click", function () {
+          if (autoTimer) {
+            stopAuto();
+            if (hasConnected()) setStatus(countStatus(), "on");
+          } else {
+            startAuto();
+          }
+        });
+
+        var speedBtns = $("speedRow").querySelectorAll("button");
+        Array.prototype.forEach.call(speedBtns, function (btn) {
+          btn.addEventListener("click", function () {
+            autoMs = parseInt(btn.getAttribute("data-ms"), 10) || 500;
+            Array.prototype.forEach.call(speedBtns, function (b) { b.classList.remove("selected"); });
+            btn.classList.add("selected");
+            if (autoTimer) {
+              clearInterval(autoTimer);
+              autoTimer = null;
+              $("autoBtn").textContent = "자동 시작";
+              $("autoBtn").className = "auto";
+              startAuto();
+            }
+          });
+        });
+
+        // ---------- 장면 고르기 ----------
+        var modeButtons = $("modeGrid").querySelectorAll("button");
+        Array.prototype.forEach.call(modeButtons, function (button) {
+          button.addEventListener("click", function () {
+            var mode = MODES[button.getAttribute("data-mode")];
+            if (!mode) return;
+            Array.prototype.forEach.call(modeButtons, function (b) {
+              var selected = b === button;
+              b.classList.toggle("selected", selected);
+              b.setAttribute("aria-pressed", selected ? "true" : "false");
+            });
+            activePalette = mode.palette.map(function (i) { return COLORS[i]; });
+            cycleIndex = 0;
+            sensitivityKey = mode.sensitivity;
+            bassAvg = currentSensitivity().bassFloor * 0.55;
+            lastBeatAt = performance.now();
+            quietSince = 0;
+            updateSensitivityUi();
+            autoMs = mode.autoMs;
+            Array.prototype.forEach.call($("speedRow").querySelectorAll("button"), function (b) {
+              b.classList.toggle("selected", parseInt(b.getAttribute("data-ms"), 10) === autoMs);
+            });
+            $("modeHint").textContent = mode.hint;
+            log("장면: " + mode.label);
+            if (autoTimer) {
+              stopAuto();
+              startAuto();
+            } else {
+              sendColor(activePalette[0]);
+              pulseOrb();
+            }
+          });
+        });
+
+        // ---------- 휴대폰 화면 응원봉 ----------
+        $("phoneLightBtn").addEventListener("click", function () {
+          var screen = $("phoneLight");
+          screen.hidden = false;
+          screen.style.backgroundColor = currentColor.css;
+          screen.style.color = currentColor.ink;
+          requestWakeLock();
+          log("휴대폰 화면 응원봉 켬");
+        });
+        function closePhoneLight() {
+          $("phoneLight").hidden = true;
+          log("휴대폰 화면 응원봉 끔");
+        }
+        $("phoneLight").addEventListener("click", closePhoneLight);
+        $("phoneLight").addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " " || event.key === "Escape") closePhoneLight();
+        });
+
+        // ---------- 기록 복사/지우기 ----------
+        $("copyLogBtn").addEventListener("click", function () {
+          var text = logEl.textContent;
+          function done() {
+            $("copyHint").textContent = "✔ 기록이 복사됐어요. 채팅에 붙여넣어 보내주세요.";
+          }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              done();
+            } catch (e) {
+              $("copyHint").textContent = "복사가 안 됐어요. 기록을 길게 눌러 전체 선택 후 복사해주세요.";
+            }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+          } else {
+            fallback();
+          }
+        });
+        $("clearLogBtn").addEventListener("click", function () {
+          logEl.textContent = "";
+          log("기록을 지웠어요.");
+        });
+
+        // ---------- 시작 ----------
+        var supported = !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+        if (!supported) $("unsupported").hidden = false;
+        log("다같이 응원봉 시작 — 어떤 가수의 응원봉이든 연결할 수 있어요");
+        log("순서: 장면 고르기 → 1번 연결(반복하면 최대 10개) → 2번 음악 듣기 → 3번 노래 부르기");
+        updateSensitivityUi();
+        updateButtons();
+      })();
+    </script>
+  </body>
+</html>
