@@ -586,14 +586,14 @@
         var quietSince = 0;
 
         // 조용한 방의 마이크 잡음이 박자로 잡히지 않도록 절대 기준을 둔다.
-        // 민감도는 절대 기준만 바꾸고, 평소 평균 대비 1.8배 조건은 항상 유지한다.
+        // 민감도는 절대 기준만 바꾸고, 평소 평균 대비 급증 조건은 항상 유지한다.
         var SENSITIVITIES = {
-          dull: { label: "둔하게", rmsFloor: 0.042, bassFloor: 132 },
-          normal: { label: "보통", rmsFloor: 0.026, bassFloor: 112 },
-          sensitive: { label: "민감하게", rmsFloor: 0.016, bassFloor: 88 }
+          dull: { label: "둔하게", rmsFloor: 0.020, bassFloor: 75 },
+          normal: { label: "보통", rmsFloor: 0.012, bassFloor: 55 },
+          sensitive: { label: "민감하게", rmsFloor: 0.008, bassFloor: 40 }
         };
         var sensitivityKey = "normal";
-        var BEAT_RATIO = 1.8;
+        var BEAT_RATIO = 1.35;
         var MIN_BEAT_GAP_MS = 250;
 
         function currentSensitivity() {
@@ -1337,7 +1337,7 @@
           }
 
           // 박자 찾기: 절대 음량 기준을 넘은 상태에서
-          // 낮은 소리(쿵쿵)가 평소 평균의 1.8배 이상으로 급증할 때만 인정한다.
+          // 낮은 소리(쿵쿵)가 평소 평균의 1.35배 이상으로 급증할 때만 인정한다.
           analyser.getByteFrequencyData(freqData);
           var binHz = audioCtx.sampleRate / analyser.fftSize;
           var lo = Math.max(1, Math.floor(40 / binHz));
