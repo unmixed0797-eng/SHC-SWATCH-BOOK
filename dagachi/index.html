@@ -301,7 +301,8 @@
       </section>
 
       <div id="unsupported" class="banner" hidden>
-        이 화면에서는 응원봉 연결이 안 돼요. <b>Chrome</b>에서 열어주세요.
+        <p id="unsupportedText" style="margin:0 0 10px">이 화면에서는 응원봉 연결이 안 돼요.</p>
+        <button class="phone-light" id="openBrowserBtn" type="button" style="width:100%">브라우저로 바로 열기</button>
       </div>
 
       <section class="card stage" aria-label="응원봉 상태">
@@ -1546,7 +1547,32 @@
 
         // ---------- 시작 ----------
         var supported = !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
-        if (!supported) $("unsupported").hidden = false;
+        if (!supported) {
+          $("unsupported").hidden = false;
+          var ua = navigator.userAgent || "";
+          var isIOS = /iPhone|iPad|iPod/i.test(ua);
+          var isKakao = /KAKAOTALK/i.test(ua);
+          if (isIOS) {
+            $("unsupportedText").textContent = "아이폰은 Safari·Chrome에서 응원봉 연결이 안 돼요. 무료 앱 Bluefy를 깔고 이 주소를 열면 연결돼요. 응원봉 없이 휴대폰 화면 응원은 지금 바로 돼요.";
+            $("openBrowserBtn").textContent = "Bluefy 무료 앱 받기";
+          } else if (isKakao) {
+            $("unsupportedText").textContent = "카카오톡 안에서는 응원봉 연결이 안 돼요. 아래 버튼을 누르면 기본 브라우저(삼성 인터넷·Chrome)로 바로 열려요. 따로 깔 것 없어요.";
+          } else {
+            $("unsupportedText").textContent = "이 브라우저에서는 응원봉 연결이 안 돼요. 아래 버튼으로 삼성 인터넷이나 Chrome에서 열어주세요.";
+          }
+          $("openBrowserBtn").addEventListener("click", function () {
+            var url = location.href;
+            if (isIOS) {
+              location.href = "https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055";
+            } else if (isKakao) {
+              location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url);
+            } else {
+              location.href = "intent://" + url.replace(/^https?:\/\//, "") +
+                "#Intent;scheme=https;package=com.sec.android.app.sbrowser;S.browser_fallback_url=" +
+                encodeURIComponent(url) + ";end";
+            }
+          });
+        }
         log("다같이 응원봉 시작 — 어떤 가수의 응원봉이든 연결할 수 있어요");
         log("순서: 장면 고르기 → 1번 연결(반복하면 최대 10개) → 2번 음악 듣기 → 3번 노래 부르기");
         updateSensitivityUi();
