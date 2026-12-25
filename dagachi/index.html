@@ -339,6 +339,7 @@
       </section>
 
       <button class="phone-light" id="phoneLightBtn" type="button">응원봉이 없으면 휴대폰 화면으로 응원하기</button>
+      <button class="phone-light" id="shareBtn" type="button">친구에게 링크 보내기</button>
 
       <button class="big-step step1" id="connectBtn" type="button">
         <span class="num" id="connectNum">1</span>
@@ -1579,5 +1580,12 @@
         updateButtons();
       })();
     </script>
-  </body>
+  <script>
+document.getElementById("shareBtn").addEventListener("click", async function(){
+  const data={title:"다같이 응원봉",text:"다같이 응원봉 - 음악 박자에 맞춰 응원봉 색이 바뀌어요!",url:"https://unmixed0797-eng.github.io/SHC-SWATCH-BOOK/dagachi/"};
+  if(navigator.share){try{await navigator.share(data);}catch(e){}}
+  else{try{await navigator.clipboard.writeText(data.text+" "+data.url);alert("링크를 복사했어요. 카톡에 붙여넣으세요!");}catch(e){prompt("이 링크를 복사하세요",data.url);}}
+});
+</script>
+</body>
 </html>
